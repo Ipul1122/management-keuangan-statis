@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Pemasukkan</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.1/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .main-container {
+      padding: 2rem 0;
+    }
+    
+    .card {
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      border: none;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    
+    .card-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 15px 15px 0 0 !important;
+      border: none;
+      padding: 1.5rem;
+    }
+    
+    .form-control {
+      border-radius: 10px;
+      border: 2px solid #e9ecef;
+      padding: 12px 16px;
+      transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      border-radius: 10px;
+      padding: 12px 30px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    .btn-outline-secondary {
+      border-radius: 10px;
+      border: 2px solid #6c757d;
+      padding: 12px 20px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-outline-secondary:hover {
+      transform: translateY(-2px);
+    }
+    
+    .form-label {
+      font-weight: 600;
+      color: #495057;
+      margin-bottom: 8px;
+    }
+    
+    @media (max-width: 576px) {
+      .main-container {
+        padding: 1rem 0;
+      }
+      
+      .card-header h1 {
+        font-size: 1.5rem;
+      }
+      
+      .btn {
+        width: 100%;
+        margin-bottom: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container main-container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <div class="card">
+          <div class="card-header text-center">
+            <h1 class="mb-0">
+              <i class="bi bi-pencil-square"></i>
+              Edit Pemasukkan
+            </h1>
+          </div>
+          
+          <div class="card-body p-4">
+            <form id="form">
+              <div class="mb-3">
+                <label for="desc" class="form-label">
+                  <i class=""></i>
+                  Deskripsi
+                </label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="desc" 
+                  placeholder="Masukkan deskripsi pemasukkan" 
+                  required
+                >
+              </div>
+              
+              <div class="mb-4">
+                <label for="amount" class="form-label">
+                  <i class=""></i>
+                  Jumlah
+                </label>
+                <input 
+                  type="text" 
+                  class="form-control" 
+                  id="amount" 
+                  placeholder="Rp 0" 
+                  required
+                >
+              </div>
+              
+              <div class="d-grid gap-2 d-md-block">
+                <button type="submit" class="btn btn-primary">
+                  <i class="bi bi-check-circle"></i>
+                  Simpan Perubahan
+                </button>
+                <a href="index.html" class="btn btn-outline-secondary">
+                  <i class="bi bi-arrow-left"></i>
+                  Kembali ke Riwayat
+                </a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const index = parseInt(params.get('id'));
+
+    const descEl = document.getElementById('desc');
+    const amountEl = document.getElementById('amount');
+    const form = document.getElementById('form');
+
+    const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+    const data = pemasukkan[index];
+
+    if (!data) {
+      alert("Data tidak ditemukan!");
+      window.location.href = "index.html";
+    }
+
+    // Pre-fill input
+    descEl.value = data.desc;
+    amountEl.value = formatRupiah(data.amount.toString());
+
+    // Format input saat diketik
+    amountEl.addEventListener('input', function () {
+      let value = this.value.replace(/[^0-9]/g, '');
+      if (value) {
+        this.value = formatRupiah(value);
+      } else {
+        this.value = '';
+      }
+    });
+
+    function formatRupiah(angka) {
+      return 'Rp ' + angka.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const desc = descEl.value;
+      const amountRaw = amountEl.value.replace(/[^0-9]/g, '');
+      const amount = parseFloat(amountRaw);
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Jumlah tidak valid.");
+        return;
+      }
+
+      pemasukkan[index] = {
+        ...pemasukkan[index],
+        desc,
+        amount
+      };
+
+      localStorage.setItem('pemasukkan', JSON.stringify(pemasukkan));
+      alert("Data berhasil diubah!");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

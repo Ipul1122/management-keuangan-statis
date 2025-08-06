@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Pengeluaran</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container-fluid">
+    <div class="row justify-content-center">
+      <div class="col-12 col-md-8 col-lg-6">
+        <!-- Header -->
+        <div class="d-flex align-items-center justify-content-between py-3">
+          <h1 class="h3 mb-0 fw-bold text-danger">
+            <i class="bi bi-dash-circle-fill me-2"></i>Tambah Pengeluaran
+          </h1>
+          <a href="index.html" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i>Kembali
+          </a>
+        </div>
+
+        <!-- Saldo Display -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body bg-gradient" style="background: linear-gradient(135deg, #dc3545, #e74c3c);">
+            <div class="d-flex align-items-center text-black">
+              <i class="bi bi-wallet2 fs-2 me-3"></i>
+              <div>
+                <h6 class="mb-1 opacity-75">Sisa Saldo</h6>
+                <h3 class="mb-0 fw-bold">Rp <span id="saldo">0</span></h3>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-4">
+            <form id="form">
+              <div class="mb-3">
+                <label for="descSelect" class="form-label fw-semibold">
+                  <i class="bi bi-tag me-1"></i>Pilih Deskripsi
+                </label>
+                <select id="descSelect" class="form-select form-select-lg" required>
+                  <option value="" disabled selected>Pilih deskripsi...</option>
+                  <!-- Opsi akan diisi dengan JS -->
+                </select>
+              </div>
+
+              <div id="descInputGroup" class="mb-3" style="display: none;">
+                <label for="descInput" class="form-label fw-semibold">
+                  <i class="bi bi-pencil me-1"></i>Deskripsi Baru
+                </label>
+                <input type="text" 
+                       id="descInput" 
+                       class="form-control form-control-lg" 
+                       placeholder="Tulis deskripsi baru" />
+              </div>
+
+              <div class="mb-4">
+                <label for="amount" class="form-label fw-semibold">
+                  <i class="bi bi-currency-dollar me-1"></i>Jumlah
+                </label>
+                <div class="input-group input-group-lg">
+                  <span class="input-group-text bg-light">Rp</span>
+                  <input type="text" 
+                         id="amount" 
+                         class="form-control" 
+                         placeholder="0" 
+                         required>
+                </div>
+              </div>
+
+              <div class="d-grid">
+                <button type="submit" class="btn btn-danger btn-lg">
+                  <i class="bi bi-check-circle me-2"></i>Simpan Pengeluaran
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Footer Space -->
+        <div class="py-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const form = document.getElementById('form');
+    const saldoEl = document.getElementById('saldo');
+    const amountInput = document.getElementById('amount');
+    const descSelect = document.getElementById('descSelect');
+    const descInputGroup = document.getElementById('descInputGroup');
+    const descInput = document.getElementById('descInput');
+
+    function formatRupiah(angka) {
+      return angka.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function cleanRupiah(str) {
+      return str.replace(/[^0-9]/g, '');
+    }
+
+    amountInput.addEventListener('input', function(e) {
+      const clean = cleanRupiah(e.target.value);
+      e.target.value = formatRupiah(clean);
+    });
+
+    // Hitung dan tampilkan sisa saldo
+    function hitungSaldo() {
+      const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+
+      const totalPemasukkan = pemasukkan.reduce((sum, item) => sum + item.amount, 0);
+      const totalPengeluaran = pengeluaran.reduce((sum, item) => sum + item.amount, 0);
+
+      const sisaSaldo = totalPemasukkan - totalPengeluaran;
+      saldoEl.textContent = sisaSaldo.toLocaleString('id-ID');
+    }
+
+    // Tampilkan input manual jika pilih "Lainnya..."
+    descSelect.addEventListener('change', function () {
+      if (this.value === '__other__') {
+        descInputGroup.style.display = 'block';
+        descInput.required = true;
+        // Smooth scroll to the input if on mobile
+        setTimeout(() => {
+          descInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      } else {
+        descInputGroup.style.display = 'none';
+        descInput.required = false;
+      }
+    });
+
+    // Isi dropdown dari pengeluaran sebelumnya
+    function loadDescOptions() {
+      const data = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+      const descSet = new Set(data.map(item => item.desc));
+
+      descSet.forEach(desc => {
+        const option = document.createElement('option');
+        option.value = desc;
+        option.textContent = desc;
+        descSelect.appendChild(option);
+      });
+
+      const otherOption = document.createElement('option');
+      otherOption.value = '__other__';
+      otherOption.textContent = 'Lainnya...';
+      descSelect.appendChild(otherOption);
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const selected = descSelect.value;
+      const customDesc = descInput.value.trim();
+      const finalDesc = selected === '__other__' ? customDesc : selected;
+
+      const amountRaw = cleanRupiah(amountInput.value);
+      const amount = parseFloat(amountRaw);
+      const date = new Date().toISOString();
+
+      if (!finalDesc || isNaN(amount) || amount <= 0) {
+        // Show Bootstrap alert instead of browser alert
+        showAlert('Harap isi data dengan benar!', 'warning');
+        return;
+      }
+
+      const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+      pengeluaran.push({ desc: finalDesc, amount, date });
+
+      localStorage.setItem('pengeluaran', JSON.stringify(pengeluaran));
+      showAlert('Data pengeluaran tersimpan!', 'success');
+      
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1000);
+    });
+
+    // Function to show Bootstrap alerts
+    function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 start-50 translate-middle-x mt-3`;
+      alertDiv.style.zIndex = '9999';
+      alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      document.body.appendChild(alertDiv);
+
+      // Auto dismiss after 3 seconds
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 3000);
+    }
+
+    // Inisialisasi
+    hitungSaldo();
+    loadDescOptions();
+
+    // Add some visual feedback for form interactions
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      input.addEventListener('focus', function() {
+        this.parentElement.classList.add('shadow-sm');
+      });
+      
+      input.addEventListener('blur', function() {
+        this.parentElement.classList.remove('shadow-sm');
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pemasukkan</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container my-4">
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col">
+        <h1 class="display-5 fw-bold text-primary">
+          <i class="bi bi-clipboard-data"></i> Riwayat Pemasukkan
+        </h1>
+      </div>
+    </div>
+
+    <!-- Total Saldo Card -->
+    <div class="row mb-4">
+      <div class="col-md-12">
+        <div class="card border-0 shadow-sm bg-success text-white">
+          <div class="card-body text-center">
+            <h5 class="card-title">
+              <i class="bi bi-wallet2"></i> Total Saldo
+            </h5>
+            <h2 class="display-6 fw-bold">
+              Rp<span id="saldo">0</span>
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="row mb-4">
+      <div class="col">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white">
+            <h6 class="card-title mb-0">
+              <i class="bi bi-funnel"></i> Filter Data
+            </h6>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label for="filterBulan" class="form-label">Bulan</label>
+                <select id="filterBulan" class="form-select"></select>
+              </div>
+              <div class="col-md-4">
+                <label for="filterTahun" class="form-label">Tahun</label>
+                <select id="filterTahun" class="form-select">
+                  <option value="">Semua</option>
+                </select>
+              </div>
+              <div class="col-md-4 d-flex align-items-end">
+                <button onclick="tampilkanData()" class="btn btn-primary w-100">
+                  <i class="bi bi-search"></i> Terapkan Filter
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="row mb-4">
+      <div class="col">
+        <div class="d-flex flex-wrap gap-2">
+          <a href="create.html" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Tambah Pemasukkan
+          </a>
+          <a href="../index.html" class="btn btn-outline-secondary">
+            <i class="bi bi-house"></i> Beranda
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="row">
+      <div class="col">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white">
+            <h6 class="card-title mb-0">
+              <i class="bi bi-table"></i> Daftar Transaksi
+            </h6>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th scope="col" class="text-center">No</th>
+                    <th scope="col">Deskripsi</th>
+                    <th scope="col" class="text-end">Jumlah</th>
+                    <th scope="col" class="text-center">Tanggal</th>
+                    <th scope="col" class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="list">
+                  <!-- Data akan diisi oleh JavaScript -->
+                </tbody>
+              </table>
+            </div>
+            <div id="empty-state" class="text-center py-5 d-none">
+              <i class="bi bi-inbox display-1 text-muted"></i>
+              <p class="text-muted mt-3">Belum ada data pemasukkan</p>
+              <a href="create.html" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Tambah Pemasukkan Pertama
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const listEl = document.getElementById('list');
+    const saldoEl = document.getElementById('saldo');
+    const filterBulan = document.getElementById('filterBulan');
+    const filterTahun = document.getElementById('filterTahun');
+    const emptyState = document.getElementById('empty-state');
+
+    function formatTanggal(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    function tampilkanData() {
+      const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      const bulanFilter = filterBulan.value;
+      const tahunFilter = filterTahun.value;
+
+      listEl.innerHTML = '';
+      let total = 0;
+      let filtered = [];
+
+      // Filter data berdasarkan bulan & tahun
+      filtered = pemasukkan.filter(item => {
+        const date = new Date(item.date);
+        const monthMatch = bulanFilter === "" || date.getMonth() == bulanFilter;
+        const yearMatch = tahunFilter === "" || date.getFullYear() == tahunFilter;
+        return monthMatch && yearMatch;
+      });
+
+      if (filtered.length === 0) {
+        emptyState.classList.remove('d-none');
+        listEl.parentElement.parentElement.classList.add('d-none');
+      } else {
+        emptyState.classList.add('d-none');
+        listEl.parentElement.parentElement.classList.remove('d-none');
+
+        filtered.forEach((item, index) => {
+          const row = document.createElement('tr');
+          total += item.amount;
+
+          row.innerHTML = `
+            <td class="text-center fw-bold">${index + 1}</td>
+            <td>
+              <div class="fw-medium">${item.desc}</div>
+            </td>
+            <td class="text-end">
+              <span class="badge bg-success fs-6">
+                Rp${item.amount.toLocaleString('id-ID')}
+              </span>
+            </td>
+            <td class="text-center text-muted">
+              <small>${formatTanggal(item.date)}</small>
+            </td>
+            <td class="text-center">
+              <div class="btn-group btn-group-sm" role="group">
+                <a href="edit.html?id=${index}" class="btn btn-outline-warning" title="Edit">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <button class="btn btn-outline-danger" onclick="hapusData(${index})" title="Hapus">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      saldoEl.textContent = total.toLocaleString('id-ID');
+    }
+
+    function hapusData(index) {
+      if (confirm("Yakin ingin menghapus data ini?")) {
+        const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+        pemasukkan.splice(index, 1);
+        localStorage.setItem('pemasukkan', JSON.stringify(pemasukkan));
+        tampilkanData();
+        isiTahun(); // perbarui tahun jika data dihapus
+      }
+    }
+
+    function isiTahun() {
+      const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      const tahunSet = new Set(pemasukkan.map(item => new Date(item.date).getFullYear()));
+
+      // Kosongkan dropdown dulu
+      filterTahun.innerHTML = `<option value="">Semua</option>`;
+      [...tahunSet].sort().forEach(tahun => {
+        const opt = document.createElement('option');
+        opt.value = tahun;
+        opt.textContent = tahun;
+        filterTahun.appendChild(opt);
+      });
+    }
+
+    function isiBulan() {
+      const bulanList = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+
+      const totalPerBulan = {};
+
+      pemasukkan.forEach(item => {
+        const d = new Date(item.date);
+        const key = `${d.getFullYear()}-${d.getMonth()}`;
+        totalPerBulan[key] = (totalPerBulan[key] || 0) + item.amount;
+      });
+
+      const currentYear = new Date().getFullYear();
+      filterBulan.innerHTML = `<option value="">Semua</option>`;
+
+      bulanList.forEach((namaBulan, index) => {
+        // Cek apakah bulan ini punya data di tahun mana saja
+        let tooltip = "";
+        let total = 0;
+        Object.keys(totalPerBulan).forEach(key => {
+          const [tahun, bulan] = key.split("-").map(Number);
+          if (bulan === index) {
+            total += totalPerBulan[key];
+          }
+        });
+
+        if (total > 0) {
+          tooltip = `Total pemasukkan di bulan ${namaBulan}: Rp${total.toLocaleString('id-ID')}`;
+          namaBulan = `● ${namaBulan}`; // Tambahkan titik hitam
+        }
+
+        const opt = document.createElement('option');
+        opt.value = index;
+        opt.textContent = namaBulan;
+        if (tooltip) opt.title = tooltip;
+        filterBulan.appendChild(opt);
+      });
+    }
+
+    // Inisialisasi
+    isiBulan();
+    isiTahun();
+    tampilkanData();
+  </script>
+</body>
+</html>

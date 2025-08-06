@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen Keuangan Pribadi</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+  <div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-body text-center">
+            <h1 class="card-title mb-0">
+              <i class="bi bi-graph-up text-primary"></i> 
+              Keuangan Pribadi
+            </h1>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <a href="pemasukkan/index.html" class="btn btn-success w-100">
+                  <i class="bi bi-plus-circle"></i> Pemasukkan
+                </a>
+              </div>
+              <div class="col-md-6">
+                <a href="pengeluaran/index.html" class="btn btn-danger w-100">
+                  <i class="bi bi-dash-circle"></i> Pengeluaran
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+
+    <!-- Filter -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-funnel"></i> Filter Periode
+            </h5>
+          </div>
+          <div class="card-body">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="bulan" class="form-label">Bulan</label>
+                <select id="bulan" class="form-select"></select>
+              </div>
+              <div class="col-md-6">
+                <label for="tahun" class="form-label">Tahun</label>
+                <select id="tahun" class="form-select"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+      <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-success">
+          <div class="card-body text-center">
+            <h6 class="card-title text-success">
+              <i class="bi bi-arrow-up-circle"></i> Total Pemasukkan
+            </h6>
+            <h4 class="text-success fw-bold">
+              Rp<span id="total-pemasukkan">0</span>
+            </h4>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="card shadow-sm border-danger">
+          <div class="card-body text-center">
+            <h6 class="card-title text-danger">
+              <i class="bi bi-arrow-down-circle"></i> Total Pengeluaran
+            </h6>
+            <h4 class="text-danger fw-bold">
+              Rp<span id="total-pengeluaran">0</span>
+            </h4>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Pemasukkan -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-success text-white">
+            <h5 class="card-title mb-0">
+              <a href="pemasukkan/index.html" class="text-white text-decoration-none text-center">
+                <i class="bi bi-graph-up-arrow"></i> Riwayat Pemasukkan
+              </a>
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table id="tabel-pemasukkan" class="table table-striped table-hover mb-0">
+                <thead class="table-success">
+                  <tr>
+                    <th class="text-center" style="width: 60px;">No</th>
+                    <th>Deskripsi</th>
+                    <th class="text-end" style="width: 150px;">Jumlah</th>
+                    <th class="text-center" style="width: 120px;">Tanggal</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="card-footer bg-light">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Total Pemasukkan:</span>
+                <span class="fw-bold text-success fs-5">
+                  Rp<span id="total-pemasukkan-footer">0</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Pengeluaran -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-graph-down-arrow"></i> Riwayat Pengeluaran
+            </h5>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table id="tabel-pengeluaran" class="table table-striped table-hover mb-0">
+                <thead class="table-danger">
+                  <tr>
+                    <th class="text-center" style="width: 60px;">No</th>
+                    <th>Deskripsi</th>
+                    <th class="text-end" style="width: 150px;">Jumlah</th>
+                    <th class="text-center" style="width: 120px;">Tanggal</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+            <div class="card-footer bg-light">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="text-muted">Total Pengeluaran:</span>
+                <span class="fw-bold text-danger fs-5">
+                  Rp<span id="total-pengeluaran-footer">0</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saldo Akhir -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-primary">
+          <div class="card-body text-center">
+            <h4 class="card-title text-primary">
+              <i class="bi bi-wallet2"></i> Saldo Akhir
+            </h4>
+            <h2 class="text-success fw-bold">
+              Rp<span id="saldo-akhir">0</span>
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const bulanSelect = document.getElementById('bulan');
+    const tahunSelect = document.getElementById('tahun');
+    const saldoAkhirEl = document.getElementById('saldo-akhir');
+    const totalPemasukkanEl = document.getElementById('total-pemasukkan');
+    const totalPengeluaranEl = document.getElementById('total-pengeluaran');
+    const totalPemasukkanFooterEl = document.getElementById('total-pemasukkan-footer');
+    const totalPengeluaranFooterEl = document.getElementById('total-pengeluaran-footer');
+
+    const bulanNama = ["Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                       "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    function isiDropdownBulan() {
+      bulanNama.forEach((bulan, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.text = bulan;
+        bulanSelect.appendChild(option);
+      });
+      bulanSelect.value = new Date().getMonth();
+    }
+
+    function isiDropdownTahun() {
+      const tahunSekarang = new Date().getFullYear();
+      for (let tahun = tahunSekarang; tahun >= tahunSekarang - 10; tahun--) {
+        const option = document.createElement("option");
+        option.value = tahun;
+        option.text = tahun;
+        tahunSelect.appendChild(option);
+      }
+      tahunSelect.value = tahunSekarang;
+    }
+
+    function formatTanggal(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric'
+      });
+    }
+
+    function formatRupiah(angka) {
+      return angka.toLocaleString('id-ID');
+    }
+
+    function tampilkanTabel(data, tabelId) {
+      const tbody = document.querySelector(`#${tabelId} tbody`);
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td colspan="4" class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+            Tidak ada data untuk periode ini
+          </td>
+        `;
+        tbody.appendChild(row);
+        return;
+      }
+
+      data.reverse().forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td class="text-center">${index + 1}</td>
+          <td>${item.desc}</td>
+          <td class="text-end fw-semibold">Rp${formatRupiah(item.amount)}</td>
+          <td class="text-center">${formatTanggal(item.date)}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function filterDanTampilkan() {
+      const bulan = parseInt(bulanSelect.value);
+      const tahun = parseInt(tahunSelect.value);
+
+      const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+
+      const filteredPemasukkan = pemasukkan.filter(item => {
+        const d = new Date(item.date);
+        return d.getMonth() === bulan && d.getFullYear() === tahun;
+      });
+
+      const filteredPengeluaran = pengeluaran.filter(item => {
+        const d = new Date(item.date);
+        return d.getMonth() === bulan && d.getFullYear() === tahun;
+      });
+
+      tampilkanTabel(filteredPemasukkan, 'tabel-pemasukkan');
+      tampilkanTabel(filteredPengeluaran, 'tabel-pengeluaran');
+
+      const totalMasuk = filteredPemasukkan.reduce((sum, item) => sum + item.amount, 0);
+      const totalKeluar = filteredPengeluaran.reduce((sum, item) => sum + item.amount, 0);
+      const saldo = totalMasuk - totalKeluar;
+
+      totalPemasukkanEl.textContent = formatRupiah(totalMasuk);
+      totalPengeluaranEl.textContent = formatRupiah(totalKeluar);
+      totalPemasukkanFooterEl.textContent = formatRupiah(totalMasuk);
+      totalPengeluaranFooterEl.textContent = formatRupiah(totalKeluar);
+      saldoAkhirEl.textContent = formatRupiah(saldo);
+
+      // Update saldo color based on value
+      const saldoElement = saldoAkhirEl.parentElement;
+      if (saldo >= 0) {
+        saldoElement.className = 'text-success fw-bold';
+      } else {
+        saldoElement.className = 'text-danger fw-bold';
+      }
+    }
+
+    bulanSelect.addEventListener('change', filterDanTampilkan);
+    tahunSelect.addEventListener('change', filterDanTampilkan);
+
+    isiDropdownBulan();
+    isiDropdownTahun();
+    filterDanTampilkan();
+  </script>
+</body>
+</html>

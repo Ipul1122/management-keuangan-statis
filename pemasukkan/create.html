@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambah Pemasukkan</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      background: linear-gradient(135deg, #e8f5e8 0%, #f0f9ff 100%);
+      min-height: 100vh;
+    }
+    
+    .main-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .total-card {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      color: white;
+      border-radius: 15px;
+      border: none;
+    }
+    
+    .form-control, .form-select {
+      border-radius: 12px;
+      border: 2px solid #e9ecef;
+      padding: 12px 16px;
+      transition: all 0.3s ease;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    
+    .form-control:focus, .form-select:focus {
+      border-color: #28a745;
+      box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+      background: white;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 12px 30px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #218838 0%, #1ea085 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    .btn-outline-secondary {
+      border-radius: 12px;
+      border: 2px solid #6c757d;
+      padding: 10px 25px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-outline-secondary:hover {
+      transform: translateY(-1px);
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .header-icon {
+      display: inline-block;
+      animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-10px); }
+      60% { transform: translateY(-5px); }
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .main-card {
+        margin: 10px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container my-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-6 col-md-8 col-12">
+        
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <h1 class="display-6 fw-bold text-success">
+            <span class="header-icon"></span> Tambah Pemasukkan
+          </h1>
+          <p class="text-muted">Catat pemasukkan Anda dengan mudah</p>
+        </div>
+
+        <!-- Total Pemasukkan Card -->
+        <div class="card total-card mb-4 fade-in">
+          <div class="card-body text-center">
+            <h5 class="card-title mb-0">
+              <i class="bi bi-wallet2"></i> Total Pemasukkan
+            </h5>
+            <h3 class="mt-2 mb-0">Rp <span id="totalPemasukkan">0</span></h3>
+          </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card main-card border-0 fade-in">
+          <div class="card-body p-4">
+            <form id="form">
+              
+              <!-- Pilih Deskripsi -->
+              <div class="mb-4">
+                <label for="descSelect" class="form-label fw-semibold">
+                  <i class="bi bi-tag"></i> Pilih Deskripsi
+                </label>
+                <select id="descSelect" class="form-select" required>
+                  <option value="" disabled selected>Pilih deskripsi pemasukkan...</option>
+                  <!-- Opsi dari localStorage -->
+                </select>
+              </div>
+
+              <!-- Input Deskripsi Custom -->
+              <div id="descInputGroup" class="mb-4" style="display: none;">
+                <label for="descInput" class="form-label fw-semibold">
+                  <i class="bi bi-pencil"></i> Deskripsi Baru
+                </label>
+                <input type="text" 
+                       id="descInput" 
+                       class="form-control" 
+                       placeholder="Masukkan deskripsi baru..." />
+              </div>
+
+              <!-- Input Jumlah -->
+              <div class="mb-4">
+                <label for="amount" class="form-label fw-semibold">
+                  <i class="bi bi-cash-coin"></i> Jumlah
+                </label>
+                <input type="text" 
+                       id="amount" 
+                       class="form-control" 
+                       placeholder="Masukkan jumlah (contoh: 50000)" 
+                       required>
+              </div>
+
+              <!-- Tombol Submit -->
+              <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-primary btn-lg">
+                  <i class="bi bi-check-circle"></i> Simpan Pemasukkan
+                </button>
+              </div>
+            </form>
+
+            <!-- Tombol Kembali -->
+            <div class="text-center">
+              <a href="index.html" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Kembali ke Riwayat
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const form = document.getElementById('form');
+    const amountEl = document.getElementById('amount');
+    const descSelect = document.getElementById('descSelect');
+    const descInputGroup = document.getElementById('descInputGroup');
+    const descInput = document.getElementById('descInput');
+    const totalEl = document.getElementById('totalPemasukkan');
+
+    // Format jumlah saat diketik
+    amountEl.addEventListener('input', function () {
+      let value = this.value.replace(/[^0-9]/g, '');
+      this.value = value ? formatRupiah(value) : '';
+    });
+
+    function formatRupiah(angka) {
+      return 'Rp ' + angka.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    // Hitung total pemasukkan
+    function tampilkanTotalPemasukkan() {
+      const data = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      const total = data.reduce((sum, item) => sum + item.amount, 0);
+      totalEl.textContent = total.toLocaleString('id-ID');
+    }
+
+    // Isi dropdown deskripsi dari localStorage
+    function loadDescOptions() {
+      const data = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      const descSet = new Set(data.map(item => item.desc));
+      descSet.forEach(desc => {
+        const option = document.createElement('option');
+        option.value = desc;
+        option.textContent = desc;
+        descSelect.appendChild(option);
+      });
+
+      const otherOption = document.createElement('option');
+      otherOption.value = '__other__';
+      otherOption.textContent = 'Lainnya...';
+      descSelect.appendChild(otherOption);
+    }
+
+    // Tampilkan input manual jika "Lainnya..." dipilih
+    descSelect.addEventListener('change', function () {
+      if (this.value === '__other__') {
+        descInputGroup.style.display = 'block';
+        descInput.required = true;
+        // Smooth animation
+        setTimeout(() => {
+          descInputGroup.classList.add('fade-in');
+        }, 10);
+      } else {
+        descInputGroup.style.display = 'none';
+        descInput.required = false;
+        descInputGroup.classList.remove('fade-in');
+      }
+    });
+
+    // Simpan data saat form disubmit
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const selected = descSelect.value;
+      const customDesc = descInput.value.trim();
+      const finalDesc = selected === '__other__' ? customDesc : selected;
+
+      const amountRaw = amountEl.value.replace(/[^0-9]/g, '');
+      const amount = parseFloat(amountRaw);
+      const date = new Date().toISOString();
+
+      if (!finalDesc || isNaN(amount) || amount <= 0) {
+        // Bootstrap alert
+        showAlert("Harap isi data dengan benar!", "danger");
+        return;
+      }
+
+      const pemasukkan = JSON.parse(localStorage.getItem('pemasukkan')) || [];
+      pemasukkan.push({ desc: finalDesc, amount, date });
+      localStorage.setItem('pemasukkan', JSON.stringify(pemasukkan));
+
+      showAlert('Data berhasil disimpan!', 'success');
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1500);
+    });
+
+    // Function untuk menampilkan alert Bootstrap
+    function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+      alertDiv.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+      alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      `;
+      document.body.appendChild(alertDiv);
+      
+      // Auto remove after 3 seconds
+      setTimeout(() => {
+        if (alertDiv.parentNode) {
+          alertDiv.remove();
+        }
+      }, 3000);
+    }
+
+    // Inisialisasi
+    tampilkanTotalPemasukkan();
+    loadDescOptions();
+  </script>
+</body>
+</html>

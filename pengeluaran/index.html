@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Pengeluaran</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-color: #f8f9fa;
+    }
+    .header-card {
+      background: linear-gradient(135deg, #e20245 0%, #f5576c 100%);
+      color: white;
+      border: none;
+      border-radius: 15px;
+    }
+    .stats-card {
+      background: linear-gradient(135deg, #e20245 0%, #f5576c 100%);
+      color: white;
+      border: none;
+      border-radius: 15px;
+    }
+    .filter-card {
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .table-container {
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .btn-custom {
+      border-radius: 25px;
+      font-weight: 500;
+    }
+    .btn-edit-custom {
+      background: linear-gradient(45deg, #ffc107, #ffb300);
+      color: #000;
+      border: none;
+    }
+    .btn-delete-custom {
+      background: linear-gradient(45deg, #dc3545, #c82333);
+      color: white;
+      border: none;
+    }
+    .btn-edit-custom:hover {
+      background: linear-gradient(45deg, #e0a800, #e09f00);
+      color: #000;
+    }
+    .btn-delete-custom:hover {
+      background: linear-gradient(45deg, #c82333, #bd2130);
+      color: white;
+    }
+    .month-indicator {
+      color: #28a745;
+      font-weight: bold;
+    }
+    @media (max-width: 768px) {
+      .table-responsive {
+        font-size: 14px;
+      }
+      .btn-sm {
+        font-size: 12px;
+        padding: 4px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid px-4 py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card header-card">
+          <div class="card-body text-center py-4">
+            <h1 class="card-title mb-0">
+              <i class="bi bi-graph-down-arrow me-2"></i>
+              Riwayat Pengeluaran
+            </h1>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total Pengeluaran -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card stats-card">
+          <div class="card-body text-center py-4">
+            <h2 class="card-title mb-0">
+              <i class="bi bi-cash-stack me-2"></i>
+              Total Pengeluaran: Rp<span id="total-pengeluaran">0</span>
+            </h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter dan Actions -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="card filter-card">
+          <div class="card-body">
+            <div class="row align-items-center">
+              <!-- Filters -->
+              <div class="col-lg-6 col-md-8">
+                <div class="row">
+                  <div class="col-md-6 mb-2 mb-md-0">
+                    <label for="filterBulan" class="form-label fw-semibold">
+                      <i class="bi bi-calendar-month me-1"></i>Bulan:
+                    </label>
+                    <select id="filterBulan" class="form-select"></select>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="filterTahun" class="form-label fw-semibold">
+                      <i class="bi bi-calendar-year me-1"></i>Tahun:
+                    </label>
+                    <select id="filterTahun" class="form-select"></select>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Action Buttons -->
+              <div class="col-lg-6 col-md-4 mt-3 mt-md-0">
+                <div class="d-flex flex-column flex-md-row gap-2 justify-content-md-end">
+                  <a href="create.html" class="btn btn-success btn-custom">
+                    <i class="bi bi-plus-circle me-2"></i>Tambah Pengeluaran
+                  </a>
+                  <a href="../index.html" class="btn btn-outline-primary btn-custom">
+                    <i class="bi bi-house me-2"></i>Beranda
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabel Pengeluaran -->
+    <div class="row">
+      <div class="col-12">
+        <div class="card table-container">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0">
+                <thead class="table-dark">
+                  <tr>
+                    <th scope="col" class="text-center">No</th>
+                    <th scope="col">Deskripsi</th>
+                    <th scope="col" class="text-end">Jumlah</th>
+                    <th scope="col" class="text-center">Tanggal</th>
+                    <th scope="col" class="text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="list">
+                  <!-- Data akan diisi oleh JavaScript -->
+                </tbody>
+              </table>
+            </div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="text-center py-5 d-none">
+              <i class="bi bi-inbox display-1 text-muted"></i>
+              <h5 class="text-muted mt-3">Belum ada data pengeluaran</h5>
+              <p class="text-muted">Tambahkan pengeluaran pertama Anda!</p>
+              <a href="create.html" class="btn btn-primary btn-custom">
+                <i class="bi bi-plus-circle me-2"></i>Tambah Pengeluaran
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const listEl = document.getElementById('list');
+    const totalEl = document.getElementById('total-pengeluaran');
+    const filterBulan = document.getElementById('filterBulan');
+    const filterTahun = document.getElementById('filterTahun');
+    const emptyState = document.getElementById('empty-state');
+
+    function formatTanggal(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('id-ID', {
+        year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    function tampilkanData() {
+      const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+      const bulan = filterBulan.value;
+      const tahun = filterTahun.value;
+
+      listEl.innerHTML = '';
+      let total = 0;
+      let filteredData = [];
+
+      pengeluaran.forEach((item, index) => {
+        const d = new Date(item.date);
+        const itemBulan = d.getMonth();
+        const itemTahun = d.getFullYear();
+
+        if ((bulan === "" || parseInt(bulan) === itemBulan) &&
+            (tahun === "" || parseInt(tahun) === itemTahun)) {
+          
+          filteredData.push({...item, originalIndex: index});
+          total += item.amount;
+        }
+      });
+
+      if (filteredData.length === 0) {
+        emptyState.classList.remove('d-none');
+        document.querySelector('.table-responsive').classList.add('d-none');
+      } else {
+        emptyState.classList.add('d-none');
+        document.querySelector('.table-responsive').classList.remove('d-none');
+
+        filteredData.forEach((item, displayIndex) => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td class="text-center fw-bold">${displayIndex + 1}</td>
+            <td>
+              <div class="d-flex align-items-center">
+                <i class="bi bi-receipt me-2 text-primary"></i>
+                ${item.desc}
+              </div>
+            </td>
+            <td class="text-end fw-bold text-danger">
+              Rp${item.amount.toLocaleString('id-ID')}
+            </td>
+            <td class="text-center">
+              <small class="text-muted">${formatTanggal(item.date)}</small>
+            </td>
+            <td class="text-center">
+              <div class="btn-group" role="group">
+                <a href="edit.html?index=${item.originalIndex}" 
+                   class="btn btn-sm btn-edit-custom" 
+                   data-bs-toggle="tooltip" 
+                   title="Edit pengeluaran">
+                  <i class="bi bi-pencil-square"></i>
+                </a>
+                <button class="btn btn-sm btn-delete-custom" 
+                        onclick="hapusData(${item.originalIndex})"
+                        data-bs-toggle="tooltip" 
+                        title="Hapus pengeluaran">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          `;
+          listEl.appendChild(row);
+        });
+      }
+
+      totalEl.textContent = total.toLocaleString('id-ID');
+      
+      // Initialize tooltips
+      const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+      tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+      });
+    }
+
+    function hapusData(index) {
+      if (confirm('Apakah Anda yakin ingin menghapus pengeluaran ini?')) {
+        const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+        pengeluaran.splice(index, 1);
+        localStorage.setItem('pengeluaran', JSON.stringify(pengeluaran));
+        tampilkanData();
+        isiBulan(); // update month indicators
+      }
+    }
+
+    function isiTahun() {
+      const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+      const tahunSet = new Set(pengeluaran.map(item => new Date(item.date).getFullYear()));
+      
+      filterTahun.innerHTML = `<option value="">Semua Tahun</option>`;
+      
+      [...tahunSet].sort((a, b) => b - a).forEach(tahun => {
+        const opt = document.createElement('option');
+        opt.value = tahun;
+        opt.textContent = tahun;
+        filterTahun.appendChild(opt);
+      });
+    }
+
+    function isiBulan() {
+      const bulanList = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+
+      const pengeluaran = JSON.parse(localStorage.getItem('pengeluaran')) || [];
+      const totalPerBulan = {};
+
+      pengeluaran.forEach(item => {
+        const d = new Date(item.date);
+        const key = `${d.getFullYear()}-${d.getMonth()}`;
+        totalPerBulan[key] = (totalPerBulan[key] || 0) + item.amount;
+      });
+
+      filterBulan.innerHTML = `<option value="">Semua Bulan</option>`;
+
+      bulanList.forEach((namaBulan, index) => {
+        let tooltip = "";
+        let total = 0;
+        
+        Object.keys(totalPerBulan).forEach(key => {
+          const [tahun, bulan] = key.split("-").map(Number);
+          if (bulan === index) {
+            total += totalPerBulan[key];
+          }
+        });
+
+        let displayName = namaBulan;
+        if (total > 0) {
+          tooltip = `Total pengeluaran di bulan ${namaBulan}: Rp${total.toLocaleString('id-ID')}`;
+          displayName = `● ${namaBulan}`;
+        }
+
+        const opt = document.createElement('option');
+        opt.value = index;
+        opt.textContent = displayName;
+        if (tooltip) opt.title = tooltip;
+        filterBulan.appendChild(opt);
+      });
+    }
+
+    // Event listeners
+    filterBulan.addEventListener('change', tampilkanData);
+    filterTahun.addEventListener('change', tampilkanData);
+
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+      isiTahun();
+      isiBulan();
+      tampilkanData();
+    });
+  </script>
+</body>
+</html>
